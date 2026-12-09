@@ -53,3 +53,12 @@ test('checklist fixture unsets legacy values and persists its once-ever marker',
   assert.ok(calls[1].update.$set.at instanceof Date);
   assert.deepEqual(calls[1].options, { upsert: true });
 });
+
+test('browser fixtures use the MongoDB driver with both December patches', () => {
+  const { version } = require('mongodb/package.json');
+  const [major, minor] = version.split('.').map(Number);
+  assert.ok(major > 7 || (major === 7 && minor >= 8), version);
+  assert.equal(version, require('./package-lock.json').packages['node_modules/mongodb'].version);
+  const { MongoClient } = require('mongodb');
+  assert.doesNotThrow(() => new MongoClient('mongodb://localhost:27017/wekan'));
+});
