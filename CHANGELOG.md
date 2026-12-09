@@ -2,6 +2,11 @@
 
 # Upcoming WeKan ® release
 
+- [Patch the MongoDB driver used by browser tests](https://github.com/wekan/wekango/commit/63c4403011ce17db4b33b29b08daa57b22b70b37).
+  Thanks to xet7.
+  MongoDB driver 7.9.1 includes the fixes for CVE-2026-126837 and
+  CVE-2026-119179. The JavaScript suite verifies the installed driver.
+
 - [Dependency audit: mongo-tools 2026-11-20 is the reviewed pin](https://github.com/wekan/wekango/commit/d66d0b1).
   Thanks to xet7.
   The dependencies job failed after the module update: the notice review still
