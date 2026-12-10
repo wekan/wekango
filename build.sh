@@ -12,7 +12,7 @@ version="${WEKANGO_VERSION:-dev}"
 [[ "$version" =~ ^[A-Za-z0-9._+-]+$ ]] || { echo 'Invalid WEKANGO_VERSION' >&2; exit 2; }
 platforms="$repo_dir/scripts/release/platforms.txt"
 usage() {
-  echo 'Usage: ./build.sh {build [platform]|dist-seq|test|platforms}'
+  echo 'Usage: ./build.sh {build [platform]|dist-seq|test|platforms|releases|release-all TAG|release-all-missing [TAG]|stop-builds}'
   echo 'Builds dist/wekan-<platform>[.exe] and a SHA-256 checksum beside each binary.'
   echo 'WEKANGO_GO, WEKANGO_DIST_DIR and WEKANGO_VERSION override local defaults.'
 }
@@ -41,6 +41,30 @@ build_target() {
   echo "Built $file"
 }
 case "${1:-build}" in
+  releases)
+    printf '1) Release All (existing tag)\n2) Release All Missing\n3) Stop all builds in GitHub Actions\n0) Exit\nSelection: '
+    read -r choice
+    case "$choice" in
+      1) printf 'Release tag: '; read -r tag; exec "$repo_dir/build.sh" release-all "$tag" ;;
+      2) exec "$repo_dir/build.sh" release-all-missing ;;
+      3) exec "$repo_dir/build.sh" stop-builds ;;
+      0) exit 0 ;;
+      *) echo 'Invalid selection' >&2; exit 2 ;;
+    esac
+    ;;
+  release-all)
+    tag="${2:?Specify an existing release tag, e.g. v0.1.0}"
+    exec gh workflow run release-all.yml --repo wekan/wekango --ref main -f version="$tag"
+    ;;
+  release-all-missing)
+    tag="${2:-}"
+    if [ -z "$tag" ]; then
+      tag="$(gh release list --repo wekan/wekango --limit 1 --exclude-drafts --json tagName --jq '.[0].tagName // empty')"
+    fi
+    [ -n "$tag" ] || { echo 'No published WeKan Go release found.' >&2; exit 1; }
+    exec gh workflow run release-all.yml --repo wekan/wekango --ref main -f version="$tag" -F missing=true
+    ;;
+  stop-builds) exec bash scripts/release/stop-builds.sh ;;
   platforms) awk '!/^#/ && NF {print $1}' "$platforms" ;;
   build)
     target="${2:-}"

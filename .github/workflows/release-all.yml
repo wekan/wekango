@@ -1,4 +1,5 @@
 name: Prepare multi-platform release
+run-name: ${{ inputs.missing && 'Release All Missing' || 'Release All' }} ${{ inputs.version }}
 # A maintainer creates/pushes a tag and dispatches this workflow explicitly.
 # The workflow prepares a draft; a human reviews and publishes it.
 on:
@@ -8,11 +9,15 @@ on:
         description: 'Existing release tag, for example v0.1.0'
         required: true
         type: string
+      missing:
+        description: Build only missing assets of an existing release
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
   group: release-${{ inputs.version }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   build:
     if: github.repository == 'wekan/wekango'
@@ -38,13 +43,39 @@ jobs:
           go mod verify
           ./build.sh test
           AUDIT_ALL_PLATFORMS=1 ./scripts/dependency-audit/check.sh
-      - name: Build all candidate platforms
+      - name: Build candidate platforms
         env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: wekan/wekango
+          MISSING: ${{ inputs.missing }}
           WEKANGO_VERSION: ${{ inputs.version }}
         run: |
-          ./build.sh dist-seq
-          ./dist/wekan-amd64 --version
-          (cd dist && sha256sum -c ./*.sha256sum)
+          set -euo pipefail
+          mkdir -p dist
+          existing=''
+          if [ "$MISSING" = true ]; then
+            existing="$(gh release view "$RELEASE_VERSION" --json assets --jq '.assets[].name')"
+            while read -r platform os _; do
+              [[ -n "$platform" && "$platform" != \#* ]] || continue
+              asset="wekan-$platform"
+              if [ "$os" = windows ]; then asset="$asset.exe"; fi
+              if grep -Fxq "$asset" <<< "$existing"; then
+                if ! grep -Fxq "$asset.sha256sum" <<< "$existing"; then
+                  gh release download "$RELEASE_VERSION" --pattern "$asset" --dir dist
+                  (cd dist && sha256sum "$asset" > "$asset.sha256sum")
+                fi
+              else
+                ./build.sh build "$platform"
+                if grep -Fxq "$asset.sha256sum" <<< "$existing"; then
+                  gh release download "$RELEASE_VERSION" --pattern "$asset.sha256sum" --output "$RUNNER_TEMP/published.sha256sum"
+                  (cd dist && sha256sum -c "$RUNNER_TEMP/published.sha256sum")
+                fi
+              fi
+            done < scripts/release/platforms.txt
+          else
+            ./build.sh dist-seq
+            ./dist/wekan-amd64 --version
+          fi
           # Per-binary checksums travel beside the uncompressed executables.
           cp LICENSE dist/LICENSE
           cp .tools/dependency-audit/THIRD_PARTY_NOTICES.md dist/THIRD_PARTY_NOTICES.md
@@ -83,10 +114,22 @@ jobs:
         with:
           name: release-binaries
           path: dist
-      - name: Create draft from an existing tag
+      - name: Create a draft or attach missing assets
         run: |
           set -euo pipefail
-          (cd dist && sha256sum -c ./*.sha256sum)
+          shopt -s nullglob
+          (cd dist; sums=(*.sha256sum); if [ "${#sums[@]}" -gt 0 ]; then sha256sum -c "${sums[@]}"; fi)
+          if [ "${{ inputs.missing }}" = true ]; then
+            existing="$(gh release view "$RELEASE_VERSION" --json assets --jq '.assets[].name')"
+            missing=()
+            for asset in dist/*; do
+              if ! grep -Fxq "${asset##*/}" <<< "$existing"; then missing+=("$asset"); fi
+            done
+            if [ "${#missing[@]}" -gt 0 ]; then
+              gh release upload "$RELEASE_VERSION" "${missing[@]}"
+            fi
+            exit 0
+          fi
           # No tag creation and no replacement of existing release assets.
           gh release create "$RELEASE_VERSION" dist/* --verify-tag --draft --prerelease \
             --title "$RELEASE_VERSION" --notes-file dist/README.md
