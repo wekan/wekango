@@ -54,6 +54,7 @@ case "${1:-build}" in
     ;;
   release-all)
     tag="${2:?Specify an existing release tag, e.g. v0.1.0}"
+    bash scripts/release/stop-builds.sh --wait
     exec gh workflow run release-all.yml --repo wekan/wekango --ref main -f version="$tag"
     ;;
   release-all-missing)
@@ -62,6 +63,7 @@ case "${1:-build}" in
       tag="$(gh release list --repo wekan/wekango --limit 1 --exclude-drafts --json tagName --jq '.[0].tagName // empty')"
     fi
     [ -n "$tag" ] || { echo 'No published WeKan Go release found.' >&2; exit 1; }
+    bash scripts/release/stop-builds.sh --wait
     exec gh workflow run release-all.yml --repo wekan/wekango --ref main -f version="$tag" -F missing=true
     ;;
   stop-builds) exec bash scripts/release/stop-builds.sh ;;
