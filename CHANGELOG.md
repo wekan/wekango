@@ -3,6 +3,14 @@
 # Upcoming WeKan ® release
 
 <details>
+<summary><a href="https://github.com/wekan/wekango/commit/a67ec6beafb01f781c6a62b0ec39c359b274714b">Stop active builds before dispatching a release</a>. Thanks to xet7.</summary>
+
+Release All and Release All Missing wait for active builds to stop before
+dispatching the new run.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/wekango/commit/c65ee283e79b9631891fdb244dccc7e44735daa3">Replace duplicate release builds and stop active builds</a>. Thanks to xet7.</summary>
 
 Release runs replace older runs for the same release. The build menu
