@@ -2,6 +2,14 @@
 
 # Upcoming WeKan ® release
 
+<details>
+<summary><a href="https://github.com/wekan/wekango/commit/c65ee283e79b9631891fdb244dccc7e44735daa3">Replace duplicate release builds and stop active builds</a>. Thanks to xet7.</summary>
+
+Release runs replace older runs for the same release. The build menu
+can cancel active build workflows in this repository. Release All Missing adds missing assets to an existing release.
+
+</details>
+
 - [Patch the MongoDB driver used by browser tests](https://github.com/wekan/wekango/commit/63c4403011ce17db4b33b29b08daa57b22b70b37).
   Thanks to xet7.
   MongoDB driver 7.9.1 includes the fixes for CVE-2026-126837 and
