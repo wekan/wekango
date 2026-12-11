@@ -82,6 +82,11 @@ jobs:
           node-version: '24'
           cache: npm
           cache-dependency-path: tests/package-lock.json
+      - name: Install browser test dependencies
+        run: |
+          export TMPDIR="$PWD/.tools/tmp"
+          mkdir -p "$TMPDIR"
+          npm ci --prefix tests
       - name: Check JavaScript syntax and migration fixtures
         run: |
           export TMPDIR="$PWD/.tools/tmp"
@@ -91,7 +96,6 @@ jobs:
         run: |
           export TMPDIR="$PWD/.tools/tmp"
           mkdir -p "$TMPDIR"
-          npm ci --prefix tests
           npx --prefix tests playwright install --with-deps chromium firefox
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
