@@ -2,6 +2,10 @@
 
 # Upcoming WeKan ® release
 
+- [Install browser fixture dependencies before the JavaScript checks](https://github.com/wekan/wekango/commit/82f4494dfe44a101cb537dc5f49991bbd2e836b7).
+  The browser job installs the locked MongoDB driver before checking the
+  migration fixtures and the driver's patched version. Thanks to xet7.
+
 <details>
 <summary><a href="https://github.com/wekan/wekango/commit/a67ec6beafb01f781c6a62b0ec39c359b274714b">Stop active builds before dispatching a release</a>. Thanks to xet7.</summary>
 
