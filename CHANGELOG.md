@@ -5,7 +5,9 @@
 - [Restore the verified FerretDB import after the Go update](https://github.com/wekan/wekango/commit/a4c4fdc362cb29eab4efa458576425a7738bb8c2).
   The imported module files match the recorded FerretDB source, and the
   application still builds with Go 1.27.5, x/net 0.64.0, and x/crypto 0.60.0.
-  The macOS ARM64 test suite and native build passed. Thanks to xet7.
+  The macOS ARM64 native build and test suite passed. The same binary
+  passed the database tools, client address, API, Chromium SQLite board,
+  and restart checks on disposable data. Thanks to xet7.
 
 - [Update Go and x/net for the native dependency audit](https://github.com/wekan/wekango/commit/f62b2ac8dfdb4a773a6e33b8b53fdfff1728067a).
   The native audit passed with Go 1.27.5 and x/net 0.64.0. Thanks to xet7.
