@@ -2,6 +2,9 @@
 
 # Upcoming WeKan ® release
 
+- [Update Go and x/net for the native dependency audit](https://github.com/wekan/wekango/commit/f62b2ac8dfdb4a773a6e33b8b53fdfff1728067a).
+  The native audit passed with Go 1.27.5 and x/net 0.64.0. Thanks to xet7.
+
 - [Install browser fixture dependencies before the JavaScript checks](https://github.com/wekan/wekango/commit/82f4494dfe44a101cb537dc5f49991bbd2e836b7).
   The browser job installs the locked MongoDB driver before checking the
   migration fixtures and the driver's patched version. Thanks to xet7.
